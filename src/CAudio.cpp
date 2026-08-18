@@ -100,7 +100,7 @@ bool Audio::loadSound(int i, const char *filename)
 
 bool Audio::loadMusic(const char *filename)
 {
-	char tempPath[PATH_MAX];
+	char tempPath[PATH_MAX + 32];
 	
 	snprintf(tempPath, sizeof tempPath, "%smusic.mod", engine->userHomeDirectory);
 	
@@ -245,7 +245,7 @@ void Audio::playMusicOnce()
 
 bool Audio::loadGameOverMusic()
 {
-	char tempPath[PATH_MAX];
+	char tempPath[PATH_MAX + 32];
 	
 	snprintf(tempPath, sizeof tempPath, "%smusic.mod", engine->userHomeDirectory);
 	

@@ -1,0 +1,122 @@
+# Blobwars: Metal Blob Solid - OS/2 (ArcaOS) build
+# Requires: GCC (EMX/InnoTekLIBC), SDL2, SDL2_image, SDL2_mixer, SDL2_ttf, SDL2_net, zlib, libintl
+
+CXX     = g++
+TARGET  = blobwars.exe
+DEFFILE = src/blobwars.def
+
+VERSION = 2.00
+RELEASE = 0
+USEPAK  = 0
+
+CXXFLAGS = -Wall -O2 -Zomf \
+           -Isrc \
+           -I/@unixroot/usr/include \
+           -DVERSION=$(VERSION) \
+           -DRELEASE=$(RELEASE) \
+           -DUSEPAK=$(USEPAK) \
+           -DPAKNAME=\"blobwars.pak\" \
+           -DPAKLOCATION=\"./\" \
+           -DUNIX \
+           -DGAMEPLAYMANUAL=\"./doc/index.html\" \
+           -DLOCALEDIR=\"./locale/\" \
+           -DMEDAL_SERVER_HOST=\"www.parallelrealities.co.uk\" \
+           -DMEDAL_SERVER_PORT=80 \
+           -D__OS2__
+
+LDFLAGS = -Zomf -Zhigh-mem -Zmap \
+          -L/@unixroot/usr/lib \
+          $(DEFFILE)
+
+LIBS = -lSDL2 -lSDL2_mixer -lSDL2_image -lSDL2_ttf -lSDL2_net -lz
+
+OBJS = \
+	CAudio.obj \
+	CBoss.obj \
+	CCollision.obj \
+	CCutscene.obj \
+	CConfig.obj \
+	CData.obj \
+	CEffect.obj \
+	CEngine.obj \
+	CEntity.obj \
+	CFileData.obj \
+	CGame.obj \
+	CGameData.obj \
+	CGameObject.obj \
+	CGraphics.obj \
+	CHub.obj \
+	CJoystick.obj \
+	CKeyboard.obj \
+	CLineDef.obj \
+	CList.obj \
+	CMap.obj \
+	CMath.obj \
+	CMedalServer.obj \
+	CObjective.obj \
+	CPak.obj \
+	CParticle.obj \
+	CPersistant.obj \
+	CPersistData.obj \
+	CRadarBlip.obj \
+	CReplayData.obj \
+	CSpawnPoint.obj \
+	CSprite.obj \
+	CSwitch.obj \
+	CTeleporter.obj \
+	CTrain.obj \
+	CTrap.obj \
+	CWeapon.obj \
+	CWidget.obj \
+	aquaBoss.obj \
+	bosses.obj \
+	bullets.obj \
+	cutscene.obj \
+	droidBoss.obj \
+	effects.obj \
+	enemies.obj \
+	entities.obj \
+	explosions.obj \
+	finalBattle.obj \
+	galdov.obj \
+	game.obj \
+	graphics.obj \
+	hub.obj \
+	info.obj \
+	init.obj \
+	intro.obj \
+	items.obj \
+	lineDefs.obj \
+	loadSave.obj \
+	map.obj \
+	mapData.obj \
+	mias.obj \
+	mission.obj \
+	objectives.obj \
+	obstacles.obj \
+	options.obj \
+	particles.obj \
+	player.obj \
+	resources.obj \
+	spawnPoints.obj \
+	switches.obj \
+	tankBoss.obj \
+	teleporters.obj \
+	title.obj \
+	trains.obj \
+	traps.obj \
+	triggers.obj \
+	weapons.obj \
+	widgets.obj \
+	main.obj
+
+all: $(TARGET)
+
+$(TARGET): $(OBJS)
+	$(CXX) -o $@ $(OBJS) $(LDFLAGS) $(LIBS)
+
+%.obj: src/%.cpp
+	$(CXX) $(CXXFLAGS) -c -o $@ $<
+
+clean:
+	rm -f $(OBJS) $(TARGET) *.map

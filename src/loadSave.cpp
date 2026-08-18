@@ -23,7 +23,7 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 
 void initSaveSlots()
 {
-	char filename[PATH_MAX];
+	char filename[PATH_MAX + 32];
 	char string[100];
 	struct stat fileInfo;
 	int modTime = 0;
@@ -83,7 +83,7 @@ bool loadGame(int slot)
 	game.clear();
 
 	SDL_Delay(500);
-	char filename[PATH_MAX];
+	char filename[PATH_MAX + 32];
 	
 	char line[1024];
 	char string[2][1024];
@@ -346,7 +346,7 @@ void saveGame()
 	graphics.drawString(message, 320, 220, true, graphics.screen);
 	graphics.updateScreen();
 
-	char filename[PATH_MAX];
+	char filename[PATH_MAX + 32];
 
 	FILE *fp;
 

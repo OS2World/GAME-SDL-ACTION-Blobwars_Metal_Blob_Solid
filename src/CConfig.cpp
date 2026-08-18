@@ -88,7 +88,7 @@ void Config::doPause()
 
 bool Config::loadJoystickConfig()
 {
-	char filename[PATH_MAX];
+	char filename[PATH_MAX + 32];
 	snprintf(filename, sizeof filename, "%sjoystick.cfg", engine->userHomeDirectory);
 	
 	debug(("Loading joystick config from %s\n", filename));
@@ -114,7 +114,7 @@ bool Config::loadJoystickConfig()
 bool Config::saveJoystickConfig()
 {
 	bool ret = true;
-	char filename[PATH_MAX];
+	char filename[PATH_MAX + 32];
 	snprintf(filename, sizeof filename, "%sjoystick.cfg", engine->userHomeDirectory);
 	
 	debug(("Saving joystick config to %s\n", filename));
@@ -140,7 +140,7 @@ bool Config::saveJoystickConfig()
 
 bool Config::loadKeyConfig()
 {
-	char filename[PATH_MAX];
+	char filename[PATH_MAX + 32];
 	snprintf(filename, sizeof filename, "%skeyboard.cfg", engine->userHomeDirectory);
 	
 	debug(("Loading keyboard config from %s\n", filename));
@@ -169,7 +169,7 @@ bool Config::loadKeyConfig()
 bool Config::saveKeyConfig()
 {
 	bool ret = true;
-	char filename[PATH_MAX];
+	char filename[PATH_MAX + 32];
 	snprintf(filename, sizeof filename, "%skeyboard.cfg", engine->userHomeDirectory);
 	
 	debug(("Saving keyboard config to %s\n", filename));

@@ -182,7 +182,21 @@ void Engine::getInput()
 				break;
 
 			case SDL_KEYDOWN:
-				
+
+				/* Alt+Enter: toggle fullscreen */
+				if (event.key.keysym.sym == SDLK_RETURN && (event.key.keysym.mod & KMOD_ALT))
+				{
+					fullScreen = !fullScreen;
+					SDL_SetWindowFullscreen(graphics.window, fullScreen ? SDL_WINDOW_FULLSCREEN_DESKTOP : 0);
+					break;
+				}
+
+				/* Ctrl+X: exit immediately */
+				if (event.key.keysym.sym == SDLK_x && (event.key.keysym.mod & (KMOD_LCTRL|KMOD_RCTRL)))
+				{
+					exit(0);
+				}
+
 				if (waitForButton)
 				{
 					if (event.key.keysym.scancode == SDL_SCANCODE_ESCAPE)
@@ -413,7 +427,7 @@ bool Engine::unpack(const char *filename, int fileType)
 
 	if ((fileType == PAK_MUSIC) || (fileType == PAK_FONT) || (fileType == PAK_TAGS))
 	{
-		char tempPath[PATH_MAX];
+		char tempPath[PATH_MAX + 32];
 		
 		FILE *fp = NULL;
 
@@ -482,6 +496,13 @@ bool Engine::loadData(const char *filename)
 	dataBuffer[fSize] = 0;
 
 	fclose(fp);
+
+	/* Strip \r so CRLF text files tokenise the same as LF-only files */
+	{
+		unsigned char *src = dataBuffer, *dst = dataBuffer;
+		while (*src) { if (*src != '\r') *dst++ = *src; src++; }
+		*dst = 0;
+	}
 
 	debug(("loadData() : Loaded %s (%d), ret: %d\n", filename, fSize, (int)ret));
 

@@ -95,35 +95,43 @@ void showLicense()
 #if UNIX
 void setupUserHomeDirectory()
 {
-	char *userHome = getenv("HOME");
-	
-	if ((!userHome) || (userHome == NULL))
-	{
-		printf("Couldn't determine user home directory! Exitting.\n");
-		exit(1);
-	}
-
-	debug(("User Home = %s\n", userHome));
-	
 	char dir[PATH_MAX];
 	dir[0] = 0;
 
-	snprintf(dir, sizeof dir, "%s/.parallelrealities", userHome);
-	if ((mkdir(dir, S_IRWXU|S_IRWXG|S_IROTH|S_IXOTH) != 0) && (errno != EEXIST))
+	const char *xdg      = getenv("XDG_CONFIG_HOME");
+	const char *userHome = getenv("HOME");
+
+	if (xdg && xdg[0])
 	{
-		printf("Couldn't create required directory '%s'", dir);
+		snprintf(dir, sizeof dir, "%s/blobwars", xdg);
+	}
+	else if (userHome && userHome[0])
+	{
+		char configDir[PATH_MAX];
+		snprintf(configDir, sizeof configDir, "%s/.config", userHome);
+		if ((mkdir(configDir, S_IRWXU|S_IRWXG|S_IROTH|S_IXOTH) != 0) && (errno != EEXIST))
+		{
+			printf("Couldn't create required directory '%s'\n", configDir);
+			exit(1);
+		}
+		snprintf(dir, sizeof dir, "%s/.config/blobwars", userHome);
+	}
+	else
+	{
+		printf("Couldn't determine user home directory! Exiting.\n");
 		exit(1);
 	}
 
-	snprintf(dir, sizeof dir, "%s/.parallelrealities/blobwars", userHome);
+	debug(("User Config Dir = %s\n", dir));
+
 	if ((mkdir(dir, S_IRWXU|S_IRWXG|S_IROTH|S_IXOTH) != 0) && (errno != EEXIST))
 	{
-		printf("Couldn't create required directory '%s'", dir);
+		printf("Couldn't create required directory '%s'\n", dir);
 		exit(1);
 	}
 
-	char gameSavePath[PATH_MAX];
-	snprintf(gameSavePath, sizeof gameSavePath, "%s/.parallelrealities/blobwars/", userHome);
+	char gameSavePath[PATH_MAX + 32];
+	snprintf(gameSavePath, sizeof gameSavePath, "%s/", dir);
 	engine.setUserHome(gameSavePath);
 }
 #endif
@@ -134,7 +142,7 @@ bool loadConfig()
 	int release = 0;
 	bool rtn = false;
 
-	char configPath[PATH_MAX];
+	char configPath[PATH_MAX + 32];
 
 	snprintf(configPath, sizeof configPath, "%sconfig", engine.userHomeDirectory);
 
@@ -184,7 +192,7 @@ bool loadConfig()
 
 void saveConfig()
 {
-	char configPath[PATH_MAX];
+	char configPath[PATH_MAX + 32];
 
 	snprintf(configPath, sizeof configPath, "%sconfig", engine.userHomeDirectory);
 
@@ -218,7 +226,7 @@ int initMedalService(void *data)
 	
 	graphics.showMedalMessage(-1, connectMessage);
 	
-	char keyPath[PATH_MAX];
+	char keyPath[PATH_MAX + 32];
 	char privateKey[20];
 
 	snprintf(keyPath, sizeof keyPath, "%smedalKey", engine.userHomeDirectory);
@@ -304,6 +312,9 @@ void initSystem()
 		w *= 2;
 		h *= 2;
 	}
+
+	if (w < 1024) w = 1024;
+	if (h < 768)  h = 768;
 
 	graphics.window = SDL_CreateWindow("Blobwars: Metal Blob Solid", SDL_WINDOWPOS_UNDEFINED, SDL_WINDOWPOS_UNDEFINED, w, h, SDL_WINDOW_RESIZABLE);
 
@@ -460,7 +471,7 @@ atexit();
 */
 void cleanup()
 {
-	char tempPath[PATH_MAX];
+	char tempPath[PATH_MAX + 32];
 	
 	debug(("Cleaning Up...\n"));
 	

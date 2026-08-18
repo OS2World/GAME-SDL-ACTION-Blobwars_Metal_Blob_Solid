@@ -38,7 +38,8 @@ ReplayData::~ReplayData()
 
 void ReplayData::printReplayInformation()
 {
-	tm *timeinfo = localtime(&header.randomSeed);
+	time_t seed = (time_t)header.randomSeed;
+	tm *timeinfo = localtime(&seed);
 	printf("Recorded on : %s", asctime(timeinfo));
 	printf("Map         : %s\n", header.map);
 	printf("Score       : %d\n", header.score);

@@ -1,0 +1,3 @@
+NAME blobwars WINDOWAPI
+DESCRIPTION 'Blobwars: Metal Blob Solid (SDL2 ArcaOS port)'
+STACKSIZE 524288
