@@ -4,6 +4,8 @@ Metal Blob Solid is a 2D platform action game, the first in the Blobwars series.
 
 This repository contains the **ArcaOS / OS/2 SDL2 port**, version **2.00 Release 1**.
 
+![BlobWars ScreenShot](/doc/BlobWars.png)
+
 ## Screenshots
 
 ## Controls
