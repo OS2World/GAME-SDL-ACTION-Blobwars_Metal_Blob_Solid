@@ -28,7 +28,11 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #include <zlib.h>
 
 #ifdef FRAMEWORK_SDL
-#include <SDL/SDL.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <math.h>
+#include <SDL3/SDL.h>
 #include <SDL_image/SDL_image.h>
 #include <SDL_mixer/SDL_mixer.h>
 #include <SDL_ttf/SDL_ttf.h>
@@ -39,11 +43,14 @@ extern C_LINKAGE void openHelpURL();
 extern DECLSPEC int SDLCALL SDL_GetGamma(float *red, float *green, float *blue);
 #endif
 #else
-#include "SDL2/SDL.h"
-#include "SDL2/SDL_image.h"
-#include "SDL2/SDL_mixer.h"
-#include "SDL2/SDL_ttf.h"
-#include "SDL2/SDL_net.h"
+#include <SDL3/SDL.h>
+#include <SDL3_image/SDL_image.h>
+#include <SDL3_ttf/SDL_ttf.h>
+#include "sdl3_mixer_compat.h"
+#include "sdl3_window_compat.h"
+#include "sdl3_surface_compat.h"
+#include "sdl3_render_compat.h"
+#include "sdlnet_compat.h"
 #endif
 
 #if !defined(_WIN32) && !defined(__APPLE__) && !defined(__OS2__)

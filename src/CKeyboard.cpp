@@ -50,7 +50,7 @@ const char *Keyboard::translateKey(int scancode)
 		return "...";
 	}
 
-	SDL_Keycode key = SDL_GetKeyFromScancode((SDL_Scancode)scancode);
+	SDL_Keycode key = SDL_GetKeyFromScancode((SDL_Scancode)scancode, SDL_KMOD_NONE, false);
 	
 	strlcpy(keyName, _(SDL_GetKeyName(key)), sizeof keyName);
 	

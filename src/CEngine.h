@@ -45,7 +45,7 @@ class Engine {
 		
 		int extremeAvailable;
 
-		char keyState[SDL_NUM_SCANCODES];
+		char keyState[SDL_SCANCODE_COUNT];
 		char mouseLeft, mouseRight;
 		
 		int joyX, joyY;
@@ -71,7 +71,7 @@ class Engine {
 		// Development stuff
 		bool devNoMonsters;
 
-		SDL_RWops *sdlrw;
+		SDL_IOStream *sdlrw;
 
 		unsigned char *binaryBuffer; // used for unzipping
 		unsigned char *dataBuffer; // used for unzipping

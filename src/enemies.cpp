@@ -543,11 +543,11 @@ int getNonGoreParticleColor(const char *name)
 	}
 	else if (strcmp(name, "Laser Blob") == 0)
 	{
-		rtn = SDL_MapRGB(graphics.screen->format, 255, 0, 255);
+		rtn = SDL_MapSurfaceRGB(graphics.screen, 255, 0, 255);
 	}
 	else if (strcmp(name, "Machine Gun Blob") == 0)
 	{
-		rtn = SDL_MapRGB(graphics.screen->format, 200, 64, 24);
+		rtn = SDL_MapSurfaceRGB(graphics.screen, 200, 64, 24);
 	}
 	
 	return rtn;

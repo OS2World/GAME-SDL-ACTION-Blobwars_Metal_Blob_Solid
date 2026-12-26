@@ -157,49 +157,50 @@ void Engine::getInput()
 {
 	while (SDL_PollEvent(&event))
 	{
+		SDL_ConvertEventToRenderCoordinates(graphics.renderer, &event);
 		switch (event.type)
 		{
-			case SDL_QUIT:
+			case SDL_EVENT_QUIT:
 				if (allowQuit)
 				{
 					exit(0);
 				}
 				break;
 
-			case SDL_MOUSEBUTTONDOWN:
+			case SDL_EVENT_MOUSE_BUTTON_DOWN:
 				if (event.button.button == SDL_BUTTON_LEFT) mouseLeft = 1;
 				if (event.button.button == SDL_BUTTON_RIGHT) mouseRight = 1;
 				break;
 
-			case SDL_MOUSEBUTTONUP:
+			case SDL_EVENT_MOUSE_BUTTON_UP:
 				if (event.button.button == SDL_BUTTON_LEFT) mouseLeft = 0;
 				if (event.button.button == SDL_BUTTON_RIGHT) mouseRight = 0;
 				break;
 
-			case SDL_MOUSEMOTION:
+			case SDL_EVENT_MOUSE_MOTION:
 				mouseX = event.motion.x;
 				mouseY = event.motion.y;
 				break;
 
-			case SDL_KEYDOWN:
+			case SDL_EVENT_KEY_DOWN:
 
 				/* Alt+Enter: toggle fullscreen */
-				if (event.key.keysym.sym == SDLK_RETURN && (event.key.keysym.mod & KMOD_ALT))
+				if (event.key.key == SDLK_RETURN && (event.key.mod & SDL_KMOD_ALT))
 				{
 					fullScreen = !fullScreen;
-					SDL_SetWindowFullscreen(graphics.window, fullScreen ? SDL_WINDOW_FULLSCREEN_DESKTOP : 0);
+					SDL_SetWindowFullscreen(graphics.window, fullScreen ? true : false);
 					break;
 				}
 
 				/* Ctrl+X: exit immediately */
-				if (event.key.keysym.sym == SDLK_x && (event.key.keysym.mod & (KMOD_LCTRL|KMOD_RCTRL)))
+				if (event.key.key == SDLK_X && (event.key.mod & (SDL_KMOD_LCTRL|SDL_KMOD_RCTRL)))
 				{
 					exit(0);
 				}
 
 				if (waitForButton)
 				{
-					if (event.key.keysym.scancode == SDL_SCANCODE_ESCAPE)
+					if (event.key.scancode == SDL_SCANCODE_ESCAPE)
 					{
 						lastButtonPressed = -1;
 						*highlightedWidget->value = abs(*highlightedWidget->value) - 1000;
@@ -208,7 +209,7 @@ void Engine::getInput()
 						allowJoypad = false;
 					}
 					
-					if (event.key.keysym.scancode == SDL_SCANCODE_BACKSPACE)
+					if (event.key.scancode == SDL_SCANCODE_BACKSPACE)
 					{
 						lastButtonPressed = -2;
 						*highlightedWidget->value = -2;
@@ -222,13 +223,13 @@ void Engine::getInput()
 				
 				if (waitForKey)
 				{
-					if (event.key.keysym.scancode == SDL_SCANCODE_ESCAPE)
+					if (event.key.scancode == SDL_SCANCODE_ESCAPE)
 					{
 						*highlightedWidget->value = -*highlightedWidget->value;
 					}
 					else
 					{
-						*highlightedWidget->value = event.key.keysym.scancode;
+						*highlightedWidget->value = event.key.scancode;
 					}
 					
 					lastButtonPressed = -1;
@@ -240,16 +241,16 @@ void Engine::getInput()
 					return;
 				}
 
-				keyState[event.key.keysym.scancode] = 1;
-				strlcpy(lastKeyPressed, SDL_GetKeyName(SDL_GetKeyFromScancode(event.key.keysym.scancode)), sizeof lastKeyPressed);
+				keyState[event.key.scancode] = 1;
+				strlcpy(lastKeyPressed, SDL_GetKeyName(SDL_GetKeyFromScancode(event.key.scancode, SDL_KMOD_NONE, false)), sizeof lastKeyPressed);
 				addKeyEvent();
 				break;
 
-			case SDL_KEYUP:
-				keyState[event.key.keysym.scancode] = 0;
+			case SDL_EVENT_KEY_UP:
+				keyState[event.key.scancode] = 0;
 				break;
 
-			case SDL_JOYAXISMOTION:
+			case SDL_EVENT_JOYSTICK_AXIS_MOTION:
 				if (event.jaxis.axis == 0)
 				{
 					joyX = event.jaxis.value;
@@ -266,7 +267,7 @@ void Engine::getInput()
 				}
 				break;
 
-			case SDL_JOYBUTTONDOWN:
+			case SDL_EVENT_JOYSTICK_BUTTON_DOWN:
 				if (waitForButton)
 				{
 					lastButtonPressed = event.jbutton.button;
@@ -281,12 +282,12 @@ void Engine::getInput()
 				joykeyFire = true;
 				break;
 
-			case SDL_JOYBUTTONUP:
+			case SDL_EVENT_JOYSTICK_BUTTON_UP:
 				joystickState[event.jbutton.button] = 0;
 				joykeyFire = false;
 				break;
 
-			case SDL_JOYHATMOTION:
+			case SDL_EVENT_JOYSTICK_HAT_MOTION:
 				switch (event.jhat.value) {
 				case SDL_HAT_CENTERED:
 					joyX = 0,      joyY = 0;      break;
@@ -315,9 +316,8 @@ void Engine::getInput()
 
 				break;
 
-			case SDL_WINDOWEVENT:
-				if (event.window.event == SDL_WINDOWEVENT_FOCUS_LOST)
-					paused = true;
+			case SDL_EVENT_WINDOW_FOCUS_LOST:
+				paused = true;
 				break;
 
 			default:
@@ -417,10 +417,10 @@ bool Engine::unpack(const char *filename, int fileType)
 
 	if ((fileType == PAK_IMG) || (fileType == PAK_SOUND))
 	{
-		sdlrw = SDL_RWFromMem(binaryBuffer, pak.getUncompressedSize());
+		sdlrw = SDL_IOFromMem(binaryBuffer, pak.getUncompressedSize());
 		if (!sdlrw)
 		{
-			printf("Fatal Error: SDL_RWops allocation failed\n");
+			printf("Fatal Error: SDL_IOStream allocation failed\n");
 			exit(1);
 		}
 	}

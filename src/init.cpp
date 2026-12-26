@@ -37,13 +37,13 @@ and then proceeds. THIS MUST NOT BE REMOVED!!!!!
 */
 void showLicense()
 {
-	SDL_FillRect(graphics.screen, NULL, graphics.black);
+	SDL_FillSurfaceRect(graphics.screen, NULL, graphics.black);
 	graphics.delay(1000);
 
-	SDL_FillRect(graphics.screen, NULL, graphics.black);
+	SDL_FillSurfaceRect(graphics.screen, NULL, graphics.black);
 	SDL_Surface *pic = graphics.loadImage("gfx/main/licensePic.png");
 	graphics.blit(pic, 0, 0, graphics.screen, false);
-	SDL_FreeSurface(pic);
+	SDL_DestroySurface(pic);
 
 	checkForLicense();
 
@@ -88,7 +88,7 @@ void showLicense()
 		SDL_Delay(16);
 	}
 	
-	SDL_FillRect(graphics.screen, NULL, graphics.black);
+	SDL_FillSurfaceRect(graphics.screen, NULL, graphics.black);
 	graphics.delay(1000);
 }
 
@@ -219,7 +219,7 @@ int initMedalService(void *data)
 {
 	(void)data;
 
-	SDL_mutexP(medalServer.lock);
+	SDL_LockMutex(medalServer.lock);
 	
 	char connectMessage[1024];
 	snprintf(connectMessage, sizeof connectMessage, "Contacting Medal Server - %s:%d", MEDAL_SERVER_HOST, MEDAL_SERVER_PORT);
@@ -238,14 +238,14 @@ int initMedalService(void *data)
 	if (!fp)
 	{
 		graphics.showMedalMessage(-1, "No Medal Key found - Online functions disabled");
-		SDL_mutexV(medalServer.lock);
+		SDL_UnlockMutex(medalServer.lock);
 		return 0;
 	}
 	
 	if (fscanf(fp, "%19s", privateKey) != 1)
 	{
 		graphics.showMedalMessage(-1, "Medal Key file corrupt - Online functions disabled");
-		SDL_mutexV(medalServer.lock);
+		SDL_UnlockMutex(medalServer.lock);
 		fclose(fp);
 		return 0;
 	}
@@ -260,7 +260,7 @@ int initMedalService(void *data)
 	
 	graphics.showMedalMessage(-1, "Connected to Medal Server");
 	
-	SDL_mutexV(medalServer.lock);
+	SDL_UnlockMutex(medalServer.lock);
 	
 	return 1;
 }
@@ -288,13 +288,13 @@ void initSystem()
 	}
 
 	/* Initialize the SDL library */
-	if (SDL_Init(flags) < 0)
+	if (!SDL_Init(flags))
 	{
 		printf("Couldn't initialize SDL: %s\n", SDL_GetError());
 		exit(1);
 	}
 
-	graphics.screen = SDL_CreateRGBSurface(0, 640, 480, 32, 0xff0000, 0xff00, 0xff, 0xff000000);
+	graphics.screen = CompatCreateRGBSurface(0, 640, 480, 32, 0xff0000, 0xff00, 0xff, 0xff000000);
 
 	if (graphics.screen == NULL)
 	{
@@ -304,7 +304,11 @@ void initSystem()
 
 	// Increase the size of the window if we have large desktop resolutions
 	SDL_DisplayMode displayMode = {};
-	SDL_GetDesktopDisplayMode(0, &displayMode);
+	{
+		const SDL_DisplayMode *desktop = SDL_GetDesktopDisplayMode(SDL_GetPrimaryDisplay());
+		if (desktop)
+			displayMode = *desktop;
+	}
 	int w = graphics.screen->w;
 	int h = graphics.screen->h;
 	while (displayMode.w > w * 2 && displayMode.h > h * 2)
@@ -316,7 +320,7 @@ void initSystem()
 	if (w < 1024) w = 1024;
 	if (h < 768)  h = 768;
 
-	graphics.window = SDL_CreateWindow("Blobwars: Metal Blob Solid", SDL_WINDOWPOS_UNDEFINED, SDL_WINDOWPOS_UNDEFINED, w, h, SDL_WINDOW_RESIZABLE);
+	graphics.window = CompatCreateWindow("Blobwars: Metal Blob Solid", w, h, 0, SDL_WINDOW_RESIZABLE);
 
 	if (graphics.window == NULL)
 	{
@@ -324,7 +328,9 @@ void initSystem()
 		exit(1);
 	}
 
-	graphics.renderer = SDL_CreateRenderer(graphics.window, -1, SDL_RENDERER_PRESENTVSYNC);
+	graphics.renderer = CompatCreateRenderer(graphics.window);
+	if (graphics.renderer)
+		SDL_SetRenderVSync(graphics.renderer, 1);
 
 	if (graphics.renderer == NULL)
 	{
@@ -332,8 +338,12 @@ void initSystem()
 		exit(1);
 	}
 
-	SDL_RenderSetLogicalSize(graphics.renderer, graphics.screen->w, graphics.screen->h);
+	SDL_SetRenderLogicalPresentation(graphics.renderer, graphics.screen->w, graphics.screen->h, SDL_LOGICAL_PRESENTATION_LETTERBOX);
 	graphics.texture = SDL_CreateTexture(graphics.renderer, SDL_PIXELFORMAT_ARGB8888, SDL_TEXTUREACCESS_STREAMING, graphics.screen->w, graphics.screen->h);
+
+	// the screen surface is opaque: copy the texture without blending
+	if (graphics.texture)
+		SDL_SetTextureBlendMode(graphics.texture, SDL_BLENDMODE_NONE);
 
 	if (graphics.texture == NULL)
 	{
@@ -341,20 +351,11 @@ void initSystem()
 		exit(1);
 	}
 
-	SDL_SetWindowFullscreen(graphics.window, engine.fullScreen ? SDL_WINDOW_FULLSCREEN_DESKTOP : 0);
+	SDL_SetWindowFullscreen(graphics.window, engine.fullScreen ? true : false);
 
-	// This (attempts to) set the gamma correction. We attempt to catch an error here
-	// in case someone has done something really stupid in the config file(!!)
-	if (game.brightness != -1) {
-		Math::limitInt(&game.brightness, 1, 20);
-		float brightness = game.brightness;
-		brightness /= 10;
-		uint16_t ramp[256];
-		SDL_CalculateGammaRamp(brightness, ramp);
-		SDL_SetWindowGammaRamp(graphics.window, ramp, ramp, ramp);
-	}
+	// SDL3 has no gamma ramp: the brightness setting has no effect
 
-	if (TTF_Init() < 0)
+	if (!TTF_Init())
 	{
 		printf("Couldn't initialize SDL TTF: %s\n", SDL_GetError());
 		exit(1);
@@ -362,7 +363,7 @@ void initSystem()
 
 	if (engine.useAudio)
 	{
-		if (Mix_OpenAudio(22050, AUDIO_S16, engine.useAudio, 1024) < 0)
+		if (Mix_OpenAudio(22050, SDL_AUDIO_S16LE, engine.useAudio, 1024) < 0)
 		{
 			printf("Warning: Couldn't set 44100 Hz 16-bit audio - Reason: %s\n", Mix_GetError());
 			printf("Sound and Music will be disabled\n");
@@ -370,16 +371,18 @@ void initSystem()
 		}
 	}
 
-	debug(("Found %d Joysticks...\n", SDL_NumJoysticks()));
+	int joyCount = 0;
+	SDL_JoystickID *joyIds = SDL_GetJoysticks(&joyCount);
+	debug(("Found %d Joysticks...\n", joyCount));
 
-	if (SDL_NumJoysticks() > 0)
+	if (joyCount > 0)
 	{
-		debug(("Opening Joystick - %s...\n", SDL_JoystickName(0)));
-		SDL_JoystickEventState(SDL_ENABLE);
-		config.sdlJoystick = SDL_JoystickOpen(0);
+		SDL_SetJoystickEventsEnabled(true);
+		config.sdlJoystick = SDL_OpenJoystick(joyIds[0]);
 	}
+	SDL_free(joyIds);
 
-	SDL_ShowCursor(SDL_DISABLE);
+	SDL_HideCursor();
 
 	graphics.registerEngine(&engine);
 	graphics.mapColors();
@@ -426,7 +429,7 @@ void initSystem()
 
 	SDL_Surface *device = graphics.loadImage("gfx/main/alienDevice.png");
 	SDL_SetWindowIcon(graphics.window, device);
-	SDL_FreeSurface(device);
+	SDL_DestroySurface(device);
 	
 	if (strstr(engine.userHomeDirectory, "/root"))
 	{
@@ -448,6 +451,10 @@ void initSystem()
 	}
 	else
 	{
+#ifdef __OS2__
+		// no worker thread: it would draw text with the same fonts as the main thread
+		initMedalService(NULL);
+#else
 		SDL_Thread *thread = SDL_CreateThread(initMedalService, "MedalService", NULL);
 	
 		if (thread == NULL)
@@ -457,6 +464,7 @@ void initSystem()
 			initMedalService(NULL);
 			return;
 		}
+#endif
 	}
 	
 	engine.saveConfig = true;
@@ -507,14 +515,12 @@ void cleanup()
 	snprintf(tempPath, sizeof tempPath, "%sfont.ttf", engine.userHomeDirectory);
 	remove(tempPath);
 	
-	if (SDL_NumJoysticks() > 0)
+	if (config.sdlJoystick)
 	{
-		SDL_JoystickEventState(SDL_DISABLE);
-		for (int i = 0 ; i < SDL_NumJoysticks() ; i++)
-		{
-			debug(("Closing Joystick #%d\n", i));
-			SDL_JoystickClose(config.sdlJoystick);
-		}
+		SDL_SetJoystickEventsEnabled(false);
+		debug(("Closing Joystick\n"));
+		SDL_CloseJoystick(config.sdlJoystick);
+		config.sdlJoystick = NULL;
 	}
 
 	debug(("Closing Audio...\n"));

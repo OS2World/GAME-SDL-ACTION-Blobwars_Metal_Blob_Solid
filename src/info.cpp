@@ -381,24 +381,24 @@ SDL_Surface *createMusicInfo(void)
 	int x = w + 5;
 
 	panel = graphics.createSurface(w + 10, h + 10);
-	SDL_FillRect(panel, NULL, SDL_MapRGBA(panel->format, 0, 0, 0, 128));
+	SDL_FillSurfaceRect(panel, NULL, SDL_MapSurfaceRGBA(panel, 0, 0, 0, 128));
 
 	if (text1) {
 		y -= text1->h;
 		graphics.blit(text1, x - text1->w, y, panel, false);
-		SDL_FreeSurface(text1);
+		SDL_DestroySurface(text1);
 	}
 
 	if (text2) {
 		y -= text2->h + 4;
 		graphics.blit(text2, x - text2->w, y, panel, false);
-		SDL_FreeSurface(text2);
+		SDL_DestroySurface(text2);
 	}
 
 	if (text3) {
 		y -= text3->h + 4;
 		graphics.blit(text3, x - text3->w, y, panel, false);
-		SDL_FreeSurface(text3);
+		SDL_DestroySurface(text3);
 	}
 
 	if (icon) {
@@ -423,7 +423,7 @@ void doMusicInfo(unsigned int ticks)
 		{
 			if (panel)
 			{
-				SDL_FreeSurface(panel);
+				SDL_DestroySurface(panel);
 				panel = NULL;
 			}
 

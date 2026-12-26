@@ -88,12 +88,12 @@ void playIntro(int tx, int ty, int delay)
 	
 	for (int i = 0 ; i < 3 ; i++)
 		if (text[i])
-			SDL_FreeSurface(text[i]);
+			SDL_DestroySurface(text[i]);
 }
 
 void showIntroError()
 {
-	SDL_FillRect(graphics.screen, NULL, graphics.black);
+	SDL_FillSurfaceRect(graphics.screen, NULL, graphics.black);
 
 	engine.flushInput();
 

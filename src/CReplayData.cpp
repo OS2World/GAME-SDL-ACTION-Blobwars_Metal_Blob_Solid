@@ -49,11 +49,11 @@ void ReplayData::printReplayInformation()
 void ReplayData::swapHeaderEndians()
 {
 	#if UNIX
-	header.randomSeed 	= SDL_SwapLE32(header.randomSeed);
-	header.version 		= SDL_SwapLE32(header.version);
-	header.release 		= SDL_SwapLE32(header.release);
-	header.skill 		= SDL_SwapLE32(header.skill);
-	header.score 		= SDL_SwapLE32(header.score);
+	header.randomSeed 	= SDL_Swap32LE(header.randomSeed);
+	header.version 		= SDL_Swap32LE(header.version);
+	header.release 		= SDL_Swap32LE(header.release);
+	header.skill 		= SDL_Swap32LE(header.skill);
+	header.score 		= SDL_Swap32LE(header.score);
 	#endif
 }
 

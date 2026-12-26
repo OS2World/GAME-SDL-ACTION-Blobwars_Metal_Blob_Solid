@@ -38,7 +38,7 @@ void plasmaBurstTraceParticles(int x, int y)
 	
 	for (int i = 0 ; i < 7 ; i++)
 	{
-		color[i] = SDL_MapRGB(graphics.screen->format, 0, 100 + (i * 20), 0);
+		color[i] = SDL_MapSurfaceRGB(graphics.screen, 0, 100 + (i * 20), 0);
 	}
 	
 	int dx = 0;

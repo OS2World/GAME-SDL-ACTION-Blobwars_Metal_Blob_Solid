@@ -23,12 +23,12 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 
 void showCheatConfig()
 {
-	SDL_FillRect(graphics.screen, NULL, graphics.black);
+	SDL_FillSurfaceRect(graphics.screen, NULL, graphics.black);
 	graphics.delay(500);
 
 	SDL_Surface *header = graphics.getSprite("cheatHeader", true)->image[0];
 	SDL_Surface *optionsBackground = graphics.getSprite("optionsBackground", true)->image[0];
-	SDL_SetColorKey(optionsBackground, 0, SDL_MapRGB(optionsBackground->format, 0, 0, 0));
+	SDL_SetSurfaceColorKey(optionsBackground, 0, SDL_MapSurfaceRGB(optionsBackground, 0, 0, 0));
 
 	if (!engine.loadWidgets(_("data/cheatWidgets")))
 	{
@@ -88,7 +88,7 @@ void showCheatConfig()
 	
 	audio.playMenuSound(2);
 
-	SDL_FillRect(graphics.screen, NULL, graphics.black);
+	SDL_FillSurfaceRect(graphics.screen, NULL, graphics.black);
 	graphics.delay(500);
 
 	if (!engine.loadWidgets(_("data/optionWidgets")))
@@ -101,7 +101,7 @@ void showCheatConfig()
 
 void showKeyConfig()
 {
-	SDL_FillRect(graphics.screen, NULL, graphics.black);
+	SDL_FillSurfaceRect(graphics.screen, NULL, graphics.black);
 	graphics.delay(500);
 
 	if (!engine.loadWidgets(_("data/keyboardWidgets")))
@@ -111,7 +111,7 @@ void showKeyConfig()
 		
 	SDL_Surface *header = graphics.getSprite("keyHeader", true)->image[0];
 	SDL_Surface *optionsBackground = graphics.getSprite("optionsBackground", true)->image[0];
-	SDL_SetColorKey(optionsBackground, 0, SDL_MapRGB(optionsBackground->format, 0, 0, 0));
+	SDL_SetSurfaceColorKey(optionsBackground, 0, SDL_MapSurfaceRGB(optionsBackground, 0, 0, 0));
 
 	int done = 0;
 	int defaults = 0;
@@ -180,7 +180,7 @@ void showKeyConfig()
 
 	audio.playMenuSound(2);
 
-	SDL_FillRect(graphics.screen, NULL, graphics.black);
+	SDL_FillSurfaceRect(graphics.screen, NULL, graphics.black);
 	graphics.delay(500);
 
 	if (!engine.loadWidgets(_("data/optionWidgets")))
@@ -193,7 +193,7 @@ void showKeyConfig()
 
 void showJoystickConfig()
 {
-	SDL_FillRect(graphics.screen, NULL, graphics.black);
+	SDL_FillSurfaceRect(graphics.screen, NULL, graphics.black);
 	graphics.delay(500);
 
 	if (!engine.loadWidgets(_("data/joystickWidgets")))
@@ -201,7 +201,7 @@ void showJoystickConfig()
 		
 	SDL_Surface *header = graphics.getSprite("joystickHeader", true)->image[0];
 	SDL_Surface *optionsBackground = graphics.getSprite("optionsBackground", true)->image[0];
-	SDL_SetColorKey(optionsBackground, 0, SDL_MapRGB(optionsBackground->format, 0, 0, 0));
+	SDL_SetSurfaceColorKey(optionsBackground, 0, SDL_MapSurfaceRGB(optionsBackground, 0, 0, 0));
 
 	int done = 0;
 	int sensitivity = (config.joystick.sensitivity / 100);
@@ -266,7 +266,7 @@ void showJoystickConfig()
 
 	audio.playMenuSound(2);
 
-	SDL_FillRect(graphics.screen, NULL, graphics.black);
+	SDL_FillSurfaceRect(graphics.screen, NULL, graphics.black);
 	graphics.delay(500);
 
 	if (!engine.loadWidgets(_("data/optionWidgets")))
@@ -281,7 +281,7 @@ void showOptions()
 {
 	float brightness;
 
-	SDL_FillRect(graphics.screen, NULL, graphics.black);
+	SDL_FillSurfaceRect(graphics.screen, NULL, graphics.black);
 	graphics.delay(500);
 
 	if (!engine.loadWidgets(_("data/optionWidgets")))
@@ -291,7 +291,7 @@ void showOptions()
 		
 	SDL_Surface *header = graphics.getSprite("optionsHeader", true)->image[0];
 	SDL_Surface *optionsBackground = graphics.getSprite("optionsBackground", true)->image[0];
-	SDL_SetColorKey(optionsBackground, 0, SDL_MapRGB(optionsBackground->format, 0, 0, 0));
+	SDL_SetSurfaceColorKey(optionsBackground, 0, SDL_MapSurfaceRGB(optionsBackground, 0, 0, 0));
 
 	int done = 0;
 	int joysticks = 0;
@@ -317,7 +317,7 @@ void showOptions()
 		engine.enableWidget("output", false);
 	}
 
-	if (SDL_NumJoysticks() == 0)
+	if (config.sdlJoystick == NULL)
 	{
 		engine.enableWidget("joysticks", false);
 	}
@@ -366,7 +366,7 @@ void showOptions()
 				audio.setMusicVolume(game.musicVol);
 
 			if (engine.widgetChanged("fullscreen"))
-				SDL_SetWindowFullscreen(graphics.window, engine.fullScreen ? SDL_WINDOW_FULLSCREEN_DESKTOP : 0);
+				SDL_SetWindowFullscreen(graphics.window, engine.fullScreen ? true : false);
 
 			if (engine.widgetChanged("gamma"))
 			{
@@ -374,8 +374,9 @@ void showOptions()
 				if (brightness > 0) {
 					brightness /= 10;
 					uint16_t ramp[256];
-					SDL_CalculateGammaRamp(brightness, ramp);
-					SDL_SetWindowGammaRamp(graphics.window, ramp, ramp, ramp);
+					// SDL3 has no gamma ramp
+					(void)brightness;
+					(void)ramp;
 				}
 			}
 			
@@ -418,7 +419,7 @@ void showOptions()
 					engine.enableWidget("output", false);
 				}
 				
-				if (SDL_NumJoysticks() == 0)
+				if (config.sdlJoystick == NULL)
 				{
 					engine.enableWidget("joysticks", false);
 				}
@@ -460,6 +461,6 @@ void showOptions()
 
 	audio.playMenuSound(2);
 
-	SDL_FillRect(graphics.screen, NULL, graphics.black);
+	SDL_FillSurfaceRect(graphics.screen, NULL, graphics.black);
 	graphics.delay(500);
 }

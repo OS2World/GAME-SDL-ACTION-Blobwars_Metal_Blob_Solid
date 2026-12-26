@@ -199,7 +199,13 @@ void Audio::playSoundRelative(int snd, int channel, float x)
 
 	Mix_Volume(channel, soundVolume);
 	Mix_PlayChannel(channel, sound[snd], 0);
-	Mix_SetPosition(channel, angle, attenuation);
+	{
+		// direction and distance with volume and panning (0 degrees is ahead)
+		double side = SDL_sin(angle * SDL_PI_D / 180.0);
+		Mix_Volume(channel, soundVolume * (255 - attenuation) / 255);
+		Mix_SetPanning(channel, (Uint8)(255 * (side > 0 ? 1.0 - side : 1.0)),
+			(Uint8)(255 * (side < 0 ? 1.0 + side : 1.0)));
+	}
 }
 
 void Audio::playSound(int snd, int channel, float x)

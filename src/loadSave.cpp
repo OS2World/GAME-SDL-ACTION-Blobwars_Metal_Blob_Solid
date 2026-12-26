@@ -268,7 +268,7 @@ int confirmSave()
 	while (true)
 	{
 		graphics.updateScreen();
-		SDL_FillRect(graphics.screen, NULL, graphics.black);
+		SDL_FillSurfaceRect(graphics.screen, NULL, graphics.black);
 		engine.getInput();
 		config.populate();
 
@@ -320,7 +320,7 @@ int confirmSave()
 		SDL_Delay(16);
 	}
 	
-	SDL_FillRect(graphics.screen, NULL, graphics.black);
+	SDL_FillSurfaceRect(graphics.screen, NULL, graphics.black);
 	graphics.updateScreen();
 	SDL_Delay(250);
 	
@@ -331,7 +331,7 @@ void saveGame()
 {
 	char message[256];
 
-	SDL_FillRect(graphics.screen, NULL, graphics.black);
+	SDL_FillSurfaceRect(graphics.screen, NULL, graphics.black);
 	graphics.updateScreen();
 	SDL_Delay(500);
 	

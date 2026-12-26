@@ -1,9 +1,12 @@
 @echo off
-rem Blobwars: Metal Blob Solid - SDL2 ArcaOS build script
-
+rem Blobwars: Metal Blob Solid - SDL3 ArcaOS build script
+set UNIXROOT=C:
+set PATH=C:\usr\bin;%PATH%
+set C_INCLUDE_PATH=C:/usr/include;C:/usr/include/os2tk45
+set LIBRARY_PATH=C:/usr/lib
 set EMXOMFLD_TYPE=WLINK
 set EMXOMFLD_LINKER=wl.exe
 set EMXOMFLD_PRELINK=0
 
-make -f makefile.os2 clean
-make -f makefile.os2 %1 2>&1 | tee compile.log
+make -f makefile.os2 clean > compile.log 2>&1
+make -f makefile.os2 %1 >> compile.log 2>&1

@@ -36,7 +36,7 @@ class MedalServer {
 		MedalServer();
 		~MedalServer();
 		
-		SDL_mutex *lock;
+		SDL_Mutex *lock;
 		
 		bool connect(const char *privateKey);
 		

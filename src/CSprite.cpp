@@ -100,7 +100,7 @@ void Sprite::free()
 	{
 		if (image[i] != NULL)
 		{
-			SDL_FreeSurface(image[i]);
+			SDL_DestroySurface(image[i]);
 			image[i] = NULL;
 			frameLength[i] = 0;
 		}

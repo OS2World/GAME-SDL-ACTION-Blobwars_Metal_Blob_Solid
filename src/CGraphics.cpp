@@ -56,7 +56,7 @@ void Graphics::free()
 	debug(("graphics.free: Background\n"));
 	if (background != NULL)
 	{
-		SDL_FreeSurface(background);
+		SDL_DestroySurface(background);
 	}
 	debug(("graphics.free: Background - Done\n"));
 
@@ -67,7 +67,7 @@ void Graphics::free()
 	{
 		if (tile[i] != NULL)
 		{
-			SDL_FreeSurface(tile[i]);
+			SDL_DestroySurface(tile[i]);
 			tile[i] = NULL;
 		}
 	}
@@ -100,24 +100,24 @@ void Graphics::destroy()
 	
 	if (medalMessage != NULL)
 	{
-		SDL_FreeSurface(medalMessage);
+		SDL_DestroySurface(medalMessage);
 	}
 
 	if (fadeBlack)
 	{
-		SDL_FreeSurface(fadeBlack);
+		SDL_DestroySurface(fadeBlack);
 	}
 
 	if (infoBar)
 	{
-		SDL_FreeSurface(infoBar);
+		SDL_DestroySurface(infoBar);
 	}
 	
 	for (int i = 0 ; i < 4 ; i++)
 	{
 		if (medal[i] != NULL)
 		{
-			SDL_FreeSurface(medal[i]);
+			SDL_DestroySurface(medal[i]);
 			medal[i] = NULL;
 		}
 	}
@@ -130,18 +130,18 @@ void Graphics::registerEngine(Engine *engine)
 
 void Graphics::mapColors()
 {
-	red = SDL_MapRGB(screen->format, 0xff, 0x00, 0x00);
-	yellow = SDL_MapRGB(screen->format, 0xff, 0xff, 0x00);
-	green = SDL_MapRGB(screen->format, 0x00, 0xff, 0x00);
-	darkGreen = SDL_MapRGB(screen->format, 0x00, 0x77, 0x00);
-	skyBlue = SDL_MapRGB(screen->format, 0x66, 0x66, 0xff);
-	blue = SDL_MapRGB(screen->format, 0x00, 0x00, 0xff);
-	cyan = SDL_MapRGB(screen->format, 0x00, 0x99, 0xff);
-	white = SDL_MapRGB(screen->format, 0xff, 0xff, 0xff);
-	lightGrey = SDL_MapRGB(screen->format, 0xcc, 0xcc, 0xcc);
-	grey = SDL_MapRGB(screen->format, 0x88, 0x88, 0x88);
-	darkGrey = SDL_MapRGB(screen->format, 0x33, 0x33, 0x33);
-	black = SDL_MapRGB(screen->format, 0x00, 0x00, 0x00);
+	red = SDL_MapSurfaceRGB(screen, 0xff, 0x00, 0x00);
+	yellow = SDL_MapSurfaceRGB(screen, 0xff, 0xff, 0x00);
+	green = SDL_MapSurfaceRGB(screen, 0x00, 0xff, 0x00);
+	darkGreen = SDL_MapSurfaceRGB(screen, 0x00, 0x77, 0x00);
+	skyBlue = SDL_MapSurfaceRGB(screen, 0x66, 0x66, 0xff);
+	blue = SDL_MapSurfaceRGB(screen, 0x00, 0x00, 0xff);
+	cyan = SDL_MapSurfaceRGB(screen, 0x00, 0x99, 0xff);
+	white = SDL_MapSurfaceRGB(screen, 0xff, 0xff, 0xff);
+	lightGrey = SDL_MapSurfaceRGB(screen, 0xcc, 0xcc, 0xcc);
+	grey = SDL_MapSurfaceRGB(screen, 0x88, 0x88, 0x88);
+	darkGrey = SDL_MapSurfaceRGB(screen, 0x33, 0x33, 0x33);
+	black = SDL_MapSurfaceRGB(screen, 0x00, 0x00, 0x00);
 
 	fontForeground.r = fontForeground.g = fontForeground.b = 0xff;
 	fontBackground.r = fontBackground.g = fontBackground.b = 0x00;
@@ -161,7 +161,7 @@ Sprite *Graphics::getSpriteHead()
 void Graphics::setTransparent(SDL_Surface *sprite)
 {
 	if (sprite)
-		SDL_SetColorKey(sprite, SDL_TRUE, SDL_MapRGB(sprite->format, 0, 0, 0));
+		SDL_SetSurfaceColorKey(sprite, true, SDL_MapSurfaceRGB(sprite, 0, 0, 0));
 }
 
 bool Graphics::canShowMedalMessage() const
@@ -193,7 +193,7 @@ void Graphics::updateScreen()
 	}
 	
 	SDL_UpdateTexture(texture, NULL, screen->pixels, screen->w * 4);
-	SDL_RenderCopy(renderer, texture, NULL, NULL);
+	SDL_RenderTexture(renderer, texture, NULL, NULL);
 	SDL_RenderPresent(renderer);
 	SDL_RenderClear(renderer);
 
@@ -221,7 +221,7 @@ void Graphics::updateScreen()
 	if ((engine->keyState[SDL_SCANCODE_F10]) || ((engine->keyState[SDL_SCANCODE_RETURN]) && (engine->keyState[SDL_SCANCODE_LALT])))
 	{
 		engine->fullScreen = !engine->fullScreen;
-		SDL_SetWindowFullscreen(window, engine->fullScreen ? SDL_WINDOW_FULLSCREEN_DESKTOP : 0);
+		SDL_SetWindowFullscreen(window, engine->fullScreen ? true : false);
 
 		engine->keyState[SDL_SCANCODE_F10] = engine->keyState[SDL_SCANCODE_LALT] = engine->keyState[SDL_SCANCODE_RETURN] = 0;
 	}
@@ -365,11 +365,11 @@ SDL_Surface *Graphics::loadImage(const char *filename, bool srcalpha)
 	if (!image)
 		return showErrorAndExit(ERR_FILE, filename), image;
 
-	newImage = SDL_ConvertSurface(image, screen->format, 0);
+	newImage = SDL_ConvertSurface(image, screen->format);
 
 	if (newImage)
 	{
-		SDL_FreeSurface(image);
+		SDL_DestroySurface(image);
 	}
 	else
 	{
@@ -402,7 +402,7 @@ SDL_Surface *Graphics::loadImage(const char *filename, int hue, int sat, int val
 
 	if ((hue != 0) || (sat != 0) || (value != 0))
 	{
-		if (image->format->BitsPerPixel != 8)
+		if (SDL_BITSPERPIXEL(image->format) != 8)
 		{
 			debug(("WARNING: Could not set Hue for '%s'! Not an 8 bit image!\n", filename));
 		}
@@ -411,11 +411,11 @@ SDL_Surface *Graphics::loadImage(const char *filename, int hue, int sat, int val
 			SDL_Color *color;
 			float r, g, b, h, s, v;
 
-			if (image->format->palette->colors != NULL)
+			if (SDL_GetSurfacePalette(image)->colors != NULL)
 			{
-				for (int i = 1 ; i < image->format->palette->ncolors ; i++)
+				for (int i = 1 ; i < SDL_GetSurfacePalette(image)->ncolors ; i++)
 				{
-					color = &image->format->palette->colors[i];
+					color = &SDL_GetSurfacePalette(image)->colors[i];
 
 					r = (int)color->r;
 					g = (int)color->g;
@@ -438,11 +438,11 @@ SDL_Surface *Graphics::loadImage(const char *filename, int hue, int sat, int val
 		}
 	}
 
-	newImage = SDL_ConvertSurface(image, screen->format, 0);
+	newImage = SDL_ConvertSurface(image, screen->format);
 
 	if (newImage)
 	{
-		SDL_FreeSurface(image);
+		SDL_DestroySurface(image);
 	}
 	else
 	{
@@ -537,7 +537,7 @@ void Graphics::loadMapTiles(const char *baseDir)
 			{
 				if (i < MAP_DECORATION)
 				{
-					SDL_SetColorKey(tile[i], 0, SDL_MapRGB(tile[i]->format, 0, 0, 0));
+					SDL_SetSurfaceColorKey(tile[i], 0, SDL_MapSurfaceRGB(tile[i], 0, 0, 0));
 				}
 			}
 		}
@@ -558,9 +558,9 @@ void Graphics::loadFont(int i, const char *filename, int pointSize)
 		(void)filename;
 		char tempPath[PATH_MAX];
 		snprintf(tempPath, sizeof tempPath, "%sfont.ttf", engine->userHomeDirectory);
-		font[i] = TTF_OpenFont(tempPath, pointSize);
+		font[i] = TTF_OpenFont(tempPath, (float)pointSize);
 	#else
-		font[i] = TTF_OpenFont(filename, pointSize);
+		font[i] = TTF_OpenFont(filename, (float)pointSize);
 	#endif
 
 	if (!font[i])
@@ -646,14 +646,14 @@ int Graphics::getLavaAnim(int current)
 void Graphics::loadBackground(const char *filename)
 {
 	if (background != NULL)
-		SDL_FreeSurface(background);
+		SDL_DestroySurface(background);
 
 	if (strcmp(filename, "@none@") == 0)
 		return;
 
 	background = loadImage(filename);
 
-	SDL_SetColorKey(background, 0, SDL_MapRGB(background->format, 0, 0, 0));
+	SDL_SetSurfaceColorKey(background, 0, SDL_MapSurfaceRGB(background, 0, 0, 0));
 }
 
 void Graphics::putPixel(int x, int y, Uint32 pixel, SDL_Surface *dest)
@@ -661,7 +661,7 @@ void Graphics::putPixel(int x, int y, Uint32 pixel, SDL_Surface *dest)
 	if ((x < 0) || (x > 639) || (y < 0) || (y > 479))
 		return;
 
-	int bpp = dest->format->BytesPerPixel;
+	int bpp = SDL_BYTESPERPIXEL(dest->format);
 	/* Here p is the address to the pixel we want to set */
 	Uint8 *p = (Uint8 *)dest->pixels + y * dest->pitch + x * bpp;
 
@@ -701,7 +701,7 @@ Uint32 Graphics::getPixel(SDL_Surface *surface, int x, int y)
 	if ((x < 0) || (x > (surface->w - 1)) || (y < 0) || (y > (surface->h - 1)))
 		return 0;
 
-	int bpp = surface->format->BytesPerPixel;
+	int bpp = SDL_BYTESPERPIXEL(surface->format);
 	Uint8 *p = (Uint8 *)surface->pixels + y * surface->pitch + x * bpp;
 
 	switch(bpp) {
@@ -773,7 +773,7 @@ void Graphics::blit(SDL_Surface *image, int x, int y, SDL_Surface *dest, bool ce
 	gRect.h = image->h;
 
 	/* Blit onto the screen surface */
-	if (SDL_BlitSurface(image, NULL, dest, &gRect) < 0)
+	if (!SDL_BlitSurface(image, NULL, dest, &gRect))
 		showErrorAndExit("graphics::blit() - %s", SDL_GetError());
 }
 
@@ -782,7 +782,7 @@ void Graphics::drawBackground()
 	if (background != NULL)
 		blit(background, 0, 0, screen, false);
 	else
-		SDL_FillRect(screen, NULL, black);
+		SDL_FillSurfaceRect(screen, NULL, black);
 }
 
 void Graphics::drawBackground(SDL_Rect *r)
@@ -792,7 +792,7 @@ void Graphics::drawBackground(SDL_Rect *r)
 	if (r->x + r->w > 639) r->w = 640 - r->x;
 	if (r->y + r->h > 639) r->h = 480 - r->y;
 
-	if (SDL_BlitSurface(background, r, screen, r) < 0)
+	if (!SDL_BlitSurface(background, r, screen, r))
 		showErrorAndExit("graphics::blit() - %s", SDL_GetError());
 }
 
@@ -803,7 +803,7 @@ void Graphics::drawRect(int x, int y, int w, int h, int color, SDL_Surface *dest
 	gRect.w = w;
 	gRect.h = h;
 
-	SDL_FillRect(dest, &gRect, color);
+	SDL_FillSurfaceRect(dest, &gRect, color);
 }
 
 void Graphics::drawRect(int x, int y, int w, int h, int color, int borderColor, SDL_Surface *dest)
@@ -831,11 +831,11 @@ void Graphics::setFontSize(int size)
 
 SDL_Surface *Graphics::getString(const char *in, bool transparent)
 {
-	SDL_Surface *text = TTF_RenderUTF8_Shaded(font[fontSize], in, fontForeground, fontBackground);
+	SDL_Surface *text = TTF_RenderText_Shaded(font[fontSize], in, 0, fontForeground, fontBackground);
 
 	if (!text)
 	{
-		text = TTF_RenderUTF8_Shaded(font[fontSize], "FONT_ERROR", fontForeground, fontBackground);
+		text = TTF_RenderText_Shaded(font[fontSize], "FONT_ERROR", 0, fontForeground, fontBackground);
 	}
 
 	if (!text)
@@ -854,10 +854,10 @@ void Graphics::drawString(const char *in, int x, int y, int alignment, SDL_Surfa
 {
 	bool center = false;
 
-	SDL_Surface *text = TTF_RenderUTF8_Shaded(font[fontSize], in, fontForeground, fontBackground);
+	SDL_Surface *text = TTF_RenderText_Shaded(font[fontSize], in, 0, fontForeground, fontBackground);
 
 	if (!text)
-		text = TTF_RenderUTF8_Shaded(font[fontSize], "FONT_ERROR", fontForeground, fontBackground);
+		text = TTF_RenderText_Shaded(font[fontSize], "FONT_ERROR", 0, fontForeground, fontBackground);
 
 	if (!text)
 		return;
@@ -868,7 +868,7 @@ void Graphics::drawString(const char *in, int x, int y, int alignment, SDL_Surfa
 	if (alignment == TXT_CENTERED) center = true;
 
 	blit(text, x, y, dest, center);
-	SDL_FreeSurface(text);
+	SDL_DestroySurface(text);
 }
 
 void Graphics::drawString(const char *in, int x, int y, int alignment, SDL_Surface *dest, SurfaceCache &cache)
@@ -877,17 +877,17 @@ void Graphics::drawString(const char *in, int x, int y, int alignment, SDL_Surfa
 
 	if(!cache.text || strcmp(in, cache.text)) {
 		if(cache.surface)
-			SDL_FreeSurface(cache.surface);
+			SDL_DestroySurface(cache.surface);
 
 		if(cache.text)
 			::free(cache.text);
 
 		cache.text = strdup(in);
 
-		cache.surface = TTF_RenderUTF8_Shaded(font[fontSize], in, fontForeground, fontBackground);
+		cache.surface = TTF_RenderText_Shaded(font[fontSize], in, 0, fontForeground, fontBackground);
 
 		if (!cache.surface)
-			cache.surface = TTF_RenderUTF8_Shaded(font[fontSize], "FONT_ERROR", fontForeground, fontBackground);
+			cache.surface = TTF_RenderText_Shaded(font[fontSize], "FONT_ERROR", 0, fontForeground, fontBackground);
 
 		if(!cache.surface)
 			return;
@@ -959,7 +959,7 @@ void Graphics::drawChatString(SDL_Surface *surface, int y)
 
 		x += wordSurface->w;
 
-		SDL_FreeSurface(wordSurface);
+		SDL_DestroySurface(wordSurface);
 
 		word = strtok(NULL, " ");
 	}
@@ -971,7 +971,7 @@ void Graphics::showMedalMessage(int type, const char *in)
 	
 	if (medalMessage != NULL)
 	{
-		SDL_FreeSurface(medalMessage);
+		SDL_DestroySurface(medalMessage);
 	}
 	
 	setFontSize(0);
@@ -1024,14 +1024,14 @@ SDL_Surface *Graphics::createSurface(int width, int height)
 {
 	SDL_Surface *surface, *newImage;
 
-	surface = SDL_CreateRGBSurface(SDL_SWSURFACE, width, height, screen->format->BitsPerPixel, screen->format->Rmask, screen->format->Gmask, screen->format->Bmask, screen->format->Amask);
+	surface = SDL_CreateSurface(width, height, screen->format);
 
 	if (surface == NULL)
 		showErrorAndExit("CreateRGBSurface failed: %s\n", SDL_GetError());
 
-	newImage = SDL_ConvertSurface(surface, screen->format, 0);
+	newImage = SDL_ConvertSurface(surface, screen->format);
 
-	SDL_FreeSurface(surface);
+	SDL_DestroySurface(surface);
 
 	return newImage;
 }
@@ -1040,7 +1040,7 @@ SDL_Surface *Graphics::alphaRect(int width, int height, Uint8 red, Uint8 green, 
 {
 	SDL_Surface *surface = createSurface(width, height);
 
-	SDL_FillRect(surface, NULL, SDL_MapRGB(surface->format, red, green, blue));
+	SDL_FillSurfaceRect(surface, NULL, SDL_MapSurfaceRGB(surface, red, green, blue));
 
 	SDL_SetAlpha(surface, 130);
 
@@ -1053,7 +1053,7 @@ void Graphics::colorize(SDL_Surface *image, int red, int green, int blue)
 
 	blit(alpha, 0, 0, image, false);
 
-	SDL_SetColorKey(image, SDL_TRUE, SDL_MapRGB(image->format, red / 2, green / 2, blue / 2));
+	SDL_SetSurfaceColorKey(image, true, SDL_MapSurfaceRGB(image, red / 2, green / 2, blue / 2));
 }
 
 void Graphics::lock(SDL_Surface *surface)
@@ -1061,7 +1061,7 @@ void Graphics::lock(SDL_Surface *surface)
 	/* Lock the screen for direct access to the pixels */
 	if (SDL_MUSTLOCK(surface))
 	{
-		if (SDL_LockSurface(surface) < 0 )
+		if (!SDL_LockSurface(surface))
 		{
 			showErrorAndExit("Could not lock surface", "");
 		}
@@ -1127,7 +1127,7 @@ void Graphics::showLicenseErrorAndExit()
 
 void Graphics::showErrorAndExit(const char *error, const char *param)
 {
-	SDL_FillRect(screen, NULL, black);
+	SDL_FillSurfaceRect(screen, NULL, black);
 
 	if (strcmp(param, "LICENSE") == 0)
 	{

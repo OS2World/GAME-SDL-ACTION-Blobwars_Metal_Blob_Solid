@@ -38,7 +38,7 @@ void showAllSprites()
 		engine.getInput();
 		config.populate();
 
-		SDL_FillRect(graphics.screen, NULL, graphics.black);
+		SDL_FillSurfaceRect(graphics.screen, NULL, graphics.black);
 
 		Sprite *sprite = graphics.getSpriteHead();
 

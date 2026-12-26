@@ -434,7 +434,7 @@ bool requirementMet(const char *requiredLevel)
 
 int doHub()
 {
-	SDL_FillRect(graphics.screen, NULL, graphics.black);
+	SDL_FillSurfaceRect(graphics.screen, NULL, graphics.black);
 	graphics.delay(1000);
 	
 	graphics.free();

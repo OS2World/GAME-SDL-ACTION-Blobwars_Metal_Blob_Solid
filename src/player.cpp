@@ -25,7 +25,7 @@ int medalWorker(void *data)
 {
 	char *tname = (char*)data;
 	
-	SDL_mutexP(medalServer.lock);
+	SDL_LockMutex(medalServer.lock);
 	
 	int type = medalServer.postMedal(tname);
 	
@@ -55,7 +55,7 @@ int medalWorker(void *data)
 		}
 	}
 	
-	SDL_mutexV(medalServer.lock);
+	SDL_UnlockMutex(medalServer.lock);
 	
 	delete[] tname;
 	
@@ -69,6 +69,10 @@ void presentPlayerMedal(const char *tname)
 	char *data = new char[128];
 	strlcpy(data, tname, 128);
 	
+#ifdef __OS2__
+	// no worker thread: it would draw text with the same fonts as the main thread
+	medalWorker((void*)data);
+#else
 	SDL_Thread *thread = SDL_CreateThread(medalWorker, "MedalWorker", (void*)data);
 	
 	if (thread == NULL)
@@ -78,6 +82,7 @@ void presentPlayerMedal(const char *tname)
 		medalWorker((void*)data);
 		return;
 	}
+#endif
 }
 
 void addPlayerScore(int score)

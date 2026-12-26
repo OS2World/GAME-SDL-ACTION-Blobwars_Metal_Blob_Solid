@@ -127,14 +127,14 @@ void showScene(bool allowSkip)
 	graphics.setFontSize(0);
 	graphics.setFontColor(0xff, 0xff, 0xff, 0x00, 0x00, 0x00);
 	
-	SDL_FillRect(graphics.screen, NULL, graphics.black);
+	SDL_FillSurfaceRect(graphics.screen, NULL, graphics.black);
 	graphics.delay(500);
 	
 	Cutscene *scene = (Cutscene*)sceneList.getHead();
 	
 	SDL_Surface *panel = graphics.quickSprite("panel", graphics.createSurface(640, 90));
 	SDL_Surface *image = NULL;
-	SDL_FillRect(panel, NULL, graphics.black);
+	SDL_FillSurfaceRect(panel, NULL, graphics.black);
 	
 	float panelAlpha = 0;
 	
@@ -187,7 +187,7 @@ void showScene(bool allowSkip)
 				changeTime = scene->waitTime;
 				graphics.clearChatString();
 				graphics.createChatString(scene->text);
-				SDL_FillRect(panel, NULL, graphics.black);
+				SDL_FillSurfaceRect(panel, NULL, graphics.black);
 				graphics.drawChatString(panel, 0);
 				image = NULL;
 				
@@ -195,7 +195,7 @@ void showScene(bool allowSkip)
 				{
 					debug(("Getting cutscene %s\n", scene->sprite));
 					image = graphics.getSprite(scene->sprite, true)->image[0];
-					SDL_SetColorKey(image, 0, SDL_MapRGB(image->format, 0, 0, 0));
+					SDL_SetSurfaceColorKey(image, 0, SDL_MapSurfaceRGB(image, 0, 0, 0));
 				}
 			}
 			else
@@ -207,7 +207,7 @@ void showScene(bool allowSkip)
 		SDL_Delay(16);
 	}
 	
-	SDL_FillRect(graphics.screen, NULL, graphics.black);
+	SDL_FillSurfaceRect(graphics.screen, NULL, graphics.black);
 	graphics.delay(500);
 }
 

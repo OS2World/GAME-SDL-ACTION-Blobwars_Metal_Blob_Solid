@@ -1,7 +1,12 @@
 # Blobwars: Metal Blob Solid - OS/2 (ArcaOS) build
 # Requires: GCC (EMX/InnoTekLIBC), SDL2, SDL2_image, SDL2_mixer, SDL2_ttf, SDL2_net, zlib, libintl
 
+SHELL   = sh
 CXX     = g++
+CC      = gcc
+SDL3DIR ?= ../../LIBs/LIB-SDL3
+INCS    = -I$(SDL3DIR)/sdl3/include -I$(SDL3DIR)/addons/image/include \
+          -I$(SDL3DIR)/addons/mixer/include -I$(SDL3DIR)/addons/ttf/include
 TARGET  = blobwars.exe
 DEFFILE = src/blobwars.def
 
@@ -10,7 +15,7 @@ RELEASE = 0
 USEPAK  = 0
 
 CXXFLAGS = -Wall -O2 -Zomf \
-           -Isrc \
+           -Isrc -mstackrealign $(INCS) \
            -I/@unixroot/usr/include \
            -DVERSION=$(VERSION) \
            -DRELEASE=$(RELEASE) \
@@ -28,7 +33,8 @@ LDFLAGS = -Zomf -Zhigh-mem -Zmap \
           -L/@unixroot/usr/lib \
           $(DEFFILE)
 
-LIBS = -lSDL2 -lSDL2_mixer -lSDL2_image -lSDL2_ttf -lSDL2_net -lz
+LIBS = $(SDL3DIR)/addons/out/sdl3img.a $(SDL3DIR)/addons/out/sdl3mix.a \
+       $(SDL3DIR)/addons/out/sdl3ttf.a $(SDL3DIR)/package/out/sdl3.a -lsocket -lz
 
 OBJS = \
 	CAudio.obj \
@@ -108,9 +114,17 @@ OBJS = \
 	triggers.obj \
 	weapons.obj \
 	widgets.obj \
-	main.obj
+	main.obj \
+	sdl3_mixer_compat.obj \
+	sdlnet_compat.obj
 
-all: $(TARGET)
+all: $(TARGET) dlls
+
+dlls:
+	cp $(SDL3DIR)/sdl3.dll $(SDL3DIR)/addons/sdl3img.dll $(SDL3DIR)/addons/sdl3mix.dll $(SDL3DIR)/addons/sdl3ttf.dll .
+
+%.obj: src/%.c
+	$(CC) -O2 -Wall -mstackrealign $(INCS) -c -o $@ $<
 
 $(TARGET): $(OBJS)
 	$(CXX) -o $@ $(OBJS) $(LDFLAGS) $(LIBS)

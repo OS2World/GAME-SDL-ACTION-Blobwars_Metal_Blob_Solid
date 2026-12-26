@@ -75,7 +75,7 @@ void drawMap(int mapX, int mapY)
 
 void showMap(int *mapX, int *mapY)
 {
-	SDL_FillRect(graphics.screen, NULL, graphics.black);
+	SDL_FillSurfaceRect(graphics.screen, NULL, graphics.black);
 
 	engine.keyState[SDL_SCANCODE_SPACE] = 0;
 	int moveTimer = 0;
@@ -656,7 +656,7 @@ int main(int argc, char *argv[])
 		else
 			r.y = 0;
 
-		SDL_FillRect(graphics.screen, &r, graphics.black);
+		SDL_FillSurfaceRect(graphics.screen, &r, graphics.black);
 
 		graphics.drawString(string, 320, r.y + 5, true, graphics.screen);
 		

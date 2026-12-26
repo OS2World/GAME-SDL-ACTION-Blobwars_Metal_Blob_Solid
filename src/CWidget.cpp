@@ -62,7 +62,7 @@ void Widget::setValue(int *value)
 void Widget::redraw()
 {
 	if (image != NULL)
-		SDL_FreeSurface(image);
+		SDL_DestroySurface(image);
 
 	image = NULL;
 }

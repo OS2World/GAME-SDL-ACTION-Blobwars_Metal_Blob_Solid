@@ -160,7 +160,7 @@ int title()
 	audio.free();
 	graphics.free();
 
-	SDL_FillRect(graphics.screen, NULL, graphics.black);
+	SDL_FillSurfaceRect(graphics.screen, NULL, graphics.black);
 	graphics.delay(1000);
 
 	newGame();
@@ -421,7 +421,7 @@ int title()
 
 	engine.deleteWidgets();
 
-	SDL_FillRect(graphics.screen, NULL, graphics.black);
+	SDL_FillSurfaceRect(graphics.screen, NULL, graphics.black);
 	graphics.updateScreen();
 	audio.stopMusic();
 	
@@ -541,7 +541,7 @@ void doCredits()
 
 		engine.doTimeDifference();
 
-		SDL_FillRect(graphics.screen, NULL, graphics.black);
+		SDL_FillSurfaceRect(graphics.screen, NULL, graphics.black);
 		graphics.blit(backdrop, 0, 365, graphics.screen, false);
 
 		float speed = 0.25;
@@ -589,7 +589,7 @@ void doCredits()
 */
 void doQuit()
 {
-	SDL_FillRect(graphics.screen, NULL, graphics.black);
+	SDL_FillSurfaceRect(graphics.screen, NULL, graphics.black);
 	SDL_Surface *sequel = graphics.loadImage("gfx/main/sequel.png");
 	SDL_Surface *book = graphics.loadImage("gfx/main/book.png");
 

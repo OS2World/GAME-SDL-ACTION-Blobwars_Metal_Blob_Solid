@@ -1,5 +1,15 @@
 # Blobwars: Metal Blob Solid
 
+## 2.00 Release 2 (SDL3)
+
+* This version uses SDL 3 instead of SDL 2. The DLLs it needs are in the release zip; the
+  kLIBC runtime (`libcn0`, `libgcc1`) must be installed. Where this file still says SDL2
+  below, it describes the earlier release.
+* SDL3 for OS/2 is still an alpha port. Building needs the SDL3 tree in `LIBs/LIB-SDL3`
+  next to this repository (see the makefile, `SDL3DIR`).
+* Tried only in an ArcaOS virtual machine.
+
+
 Metal Blob Solid is a 2D platform action game, the first in the Blobwars series. You play as Bob, a fearless Blob agent on a mission to infiltrate enemy bases and rescue as many MIAs as possible while battling vicious aliens across dozens of levels.
 
 This repository contains the **ArcaOS / OS/2 SDL2 port**, version **2.00 Release 1**.

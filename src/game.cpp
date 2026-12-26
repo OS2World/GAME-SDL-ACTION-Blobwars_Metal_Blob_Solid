@@ -223,7 +223,7 @@ void showInGameOptions()
 		if (restartyes)
 		{
 			game.setMissionOver(MIS_PLAYERRESTART);
-			SDL_FillRect(graphics.screen, NULL, graphics.black);
+			SDL_FillSurfaceRect(graphics.screen, NULL, graphics.black);
 			audio.stopMusic();
 			audio.stopAmbiance();
 			graphics.delay(500);
@@ -377,12 +377,12 @@ int gameover()
 
 void showMissionInformation()
 {
-	SDL_FillRect(graphics.screen, NULL, graphics.black);
+	SDL_FillSurfaceRect(graphics.screen, NULL, graphics.black);
 	graphics.updateScreen();
 
 	SDL_Surface *panel = graphics.createSurface(400, 300);
 	SDL_Surface *panelBack = graphics.alphaRect(400, 300, 0x00, 0x00, 0x00);
-	SDL_SetColorKey(panel, SDL_TRUE, SDL_MapRGB(panel->format, 0, 0, 0));
+	SDL_SetSurfaceColorKey(panel, true, SDL_MapSurfaceRGB(panel, 0, 0, 0));
 
 	graphics.drawRect(1, 1, 398, 298, graphics.black, graphics.white, panelBack);
 
@@ -514,10 +514,10 @@ void showMissionInformation()
 			break;
 	}
 
-	SDL_FreeSurface(panel);
-	SDL_FreeSurface(panelBack);
+	SDL_DestroySurface(panel);
+	SDL_DestroySurface(panelBack);
 
-	SDL_FillRect(graphics.screen, NULL, graphics.black);
+	SDL_FillSurfaceRect(graphics.screen, NULL, graphics.black);
 	graphics.delay(1000);
 }
 
@@ -562,7 +562,7 @@ int doGame()
 {
 	graphics.setFontSize(0);
 
-	SDL_FillRect(graphics.screen, NULL, graphics.black);
+	SDL_FillSurfaceRect(graphics.screen, NULL, graphics.black);
 	graphics.delay(1000);
 
 	Uint32 frames, frameLimit, millis;
@@ -723,7 +723,7 @@ int doGame()
 			{
 				if (game.missionOverReason == MIS_PLAYEROUT)
 				{
-					SDL_FillRect(graphics.screen, NULL, graphics.black);
+					SDL_FillSurfaceRect(graphics.screen, NULL, graphics.black);
 					graphics.updateScreen();
 					graphics.delay(1000);
 					engine.flushInput();
@@ -906,7 +906,7 @@ int doGame()
 			break;
 			
 		case MIS_GAMECOMPLETE:
-			SDL_FillRect(graphics.screen, NULL, graphics.white);
+			SDL_FillSurfaceRect(graphics.screen, NULL, graphics.white);
 			graphics.updateScreen();
 			graphics.fadeToBlack();
 			

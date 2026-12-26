@@ -253,13 +253,13 @@ void addMiniMapDoors(SDL_Surface *panel, int mapX, int mapY)
 					
 				case TR_BRONZE_DOOR:
 				case TR_BRONZE_SLIDEDOOR:
-					color = SDL_MapRGB(graphics.screen->format, 0xff, 0x99, 0x00);
+					color = SDL_MapSurfaceRGB(graphics.screen, 0xff, 0x99, 0x00);
 					break;
 					
 				case TR_DOOR:
 				case TR_LOCKED_DOOR:
 				case TR_LOCKED_SLIDEDOOR:
-					color = SDL_MapRGB(graphics.screen->format, 0xff, 0x00, 0xff);
+					color = SDL_MapSurfaceRGB(graphics.screen, 0xff, 0x00, 0xff);
 					break;
 			}
 			
@@ -288,7 +288,7 @@ void showMap(int centerX, int centerY)
 	Math::limitInt(&y1, minY, maxY);
 	Math::limitInt(&y2, minY, maxY);
 
-	SDL_FillRect(graphics.screen, NULL, graphics.black);
+	SDL_FillSurfaceRect(graphics.screen, NULL, graphics.black);
 	graphics.updateScreen();
 	SDL_Delay(500);
 	
@@ -359,7 +359,7 @@ void showMap(int centerX, int centerY)
 	}
 
 	graphics.blit(background, 0, 0, graphics.screen, false);
-	SDL_FreeSurface(background);
+	SDL_DestroySurface(background);
 
 	List blipList;
 
@@ -447,7 +447,7 @@ void showMap(int centerX, int centerY)
 
 	blipList.clear();
 
-	SDL_FillRect(graphics.screen, NULL, graphics.black);
+	SDL_FillSurfaceRect(graphics.screen, NULL, graphics.black);
 	graphics.updateScreen();
 	SDL_Delay(500);
 
